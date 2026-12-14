@@ -2,7 +2,7 @@ import { useState } from "react";
 import { CheckCircle2, FileText, XCircle } from "lucide-react";
 import { sb } from "../supabase";
 import { fecha } from "../labels";
-import { Badge, Btn, Card, Empty, ErrorBox, Loading, OkBox, must, useAsync } from "../ui";
+import { Badge, Btn, Card, ErrorBox, Loading, OkBox, must, useAsync } from "../ui";
 
 type Concepto = { concepto?: string; descripcion?: string | null; cantidad?: number; unidad?: string; precio_unitario?: number; subtotal?: number };
 type Cotizacion = {
