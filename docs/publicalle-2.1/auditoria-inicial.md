@@ -77,3 +77,14 @@ Proyecto `publicalle`, ref `jjcixudstssfagvobrmy`, PostgreSQL 17.12.
 
 ## Inventario exacto de migraciones Git
 El árbol recursivo de `main` confirma 12 archivos SQL bajo `supabase/migrations`. Supabase registra 16 versiones aplicadas. Por tanto, existen cuatro versiones remotas que no tienen un archivo local equivalente en el árbol actual. Los nombres/versiones remotos anotados arriba no deben convertirse automáticamente en archivos nuevos: primero se debe recuperar el SQL original o demostrar equivalencia exacta con el esquema remoto.
+
+
+## Integración de cotizaciones en el portal (implementada en rama, pendiente de migración)
+- Se agregó la migración `20261213000017_respuesta_cotizacion_cliente.sql`.
+- Tabla de respuestas con una sola respuesta formal por versión de cotización; guarda versión, decisión, comentario, usuario autenticado y fecha.
+- RPC de lectura `mis_cotizaciones_cliente()`: valida perfil activo con rol cliente y limita los resultados a campañas de su empresa. Solo expone cotizaciones compartidas/vencidas o ya respondidas; devuelve snapshot comercial, nunca costos internos, notas internas ni hashes de enlace.
+- RPC `responder_cotizacion_cliente(...)`: vuelve a validar propiedad, estado compartido, vigencia, versión más reciente y estado del proyecto; registra aprobación/rechazo de forma atómica. La aprobación mueve la campaña a `aprobada`.
+- Una nueva versión emitida vuelve a abrir la etapa de aprobación si la campaña estaba aprobada.
+- El portal de cliente ahora incorpora la sección «Mis cotizaciones», detalle de conceptos y total, vigencia y controles para aprobar/rechazar con comentario opcional.
+- Se añadieron tipos RPC al cliente Supabase.
+- **No se aplicó la migración en Supabase**: la interfaz y la migración están en la rama de trabajo. No se modificó la base de datos productiva.
