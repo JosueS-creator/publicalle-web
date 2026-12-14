@@ -91,3 +91,12 @@ El árbol recursivo de `main` confirma 12 archivos SQL bajo `supabase/migrations
 
 - Se incorporó además el estado comercial explícito `cotizacion_rechazada`. Una aprobación lleva la campaña a `aprobada`; un rechazo la lleva a `cotizacion_rechazada`. Al emitir una revisión, el sistema reabre la etapa de respuesta. La decisión y comentario quedan visibles en el historial interno de la cotización.
 - Migraciones adicionales: `20261213000018_estado_cotizacion_rechazada.sql` y `20261213000019_respuesta_cotizacion_estado.sql`. Se deben aplicar en orden, después de la migración 17.
+
+
+## Catálogo comercial Experience y Play (implementado en rama)
+- La sección principal de servicios ahora presenta Publicalle Experience y Publicalle Play como líneas comerciales integradas, no como plataformas separadas.
+- Experience: activaciones BTL integrales, lanzamientos, experiencias interactivas y físico-digitales, con diseño a la medida.
+- Play: catálogo reutilizable con Encuéntralo, Atrapa la Oferta y Memoria Flash; rondas de menos de 2–3 minutos; activaciones diarias/torneos; interacción por QR, móvil, LED y animador.
+- Se establece explícitamente que el nombre del anunciante y su marca permanecen visibles durante toda la experiencia, especialmente en la pantalla LED P5.
+- Las opciones Experience y Play también se agregaron al paso de selección de servicios del brief público y del portal del cliente. Sus identificadores se guardan en `solicitudes.servicios`; no se agregan al enum operativo `linea_servicio` ni a `solicitudes.lineas`, que permanecen reservados para MOVE/EVENTS/PLACE.
+- Pendiente: probar el brief completo de extremo a extremo y verificar los registros guardados y su visualización en el detalle administrativo.
