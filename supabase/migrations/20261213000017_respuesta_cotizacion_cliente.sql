@@ -47,7 +47,7 @@ begin
         and (q.fecha_vencimiento is null or q.fecha_vencimiento >= public.hoy_hn())
         and q.version = (select max(q2.version) from public.cotizaciones q2 where q2.campania_id=q.campania_id)
         and r.id is null
-        and c.estado = 'cotizacion_enviada'
+        and c.estado in ('cotizacion_enviada','aprobada')
       )
     ) order by q.creado_en desc
   ), '[]'::jsonb)
@@ -55,7 +55,7 @@ begin
   from public.cotizaciones q
   join public.campanias c on c.id=q.campania_id and c.empresa_id=v_empresa
   left join public.cotizacion_respuestas r on r.cotizacion_id=q.id
-  where q.estado in ('emitida','compartida','vencida')
+  where (q.estado in ('compartida','vencida') or r.id is not null)
     and q.snapshot is not null;
   return v_result;
 end $$;
@@ -96,7 +96,7 @@ begin
   if q.version <> (select max(q2.version) from public.cotizaciones q2 where q2.campania_id=q.campania_id) then
     raise exception 'Existe una versión más reciente de esta cotización';
   end if;
-  if c.estado <> 'cotizacion_enviada' then
+  if c.estado not in ('cotizacion_enviada','aprobada') then
     raise exception 'El proyecto ya no está esperando respuesta';
   end if;
 
@@ -105,7 +105,7 @@ begin
   returning id into v_id;
 
   if p_respuesta='aprobada' then
-    update public.campanias set estado='aprobada' where id=c.id and estado='cotizacion_enviada';
+    update public.campanias set estado='aprobada' where id=c.id and estado in ('cotizacion_enviada','aprobada');
     if not found then raise exception 'No se pudo aprobar: el estado del proyecto cambió'; end if;
   end if;
 
@@ -119,3 +119,20 @@ revoke execute on function public.mis_cotizaciones_cliente() from public, anon;
 revoke execute on function public.responder_cotizacion_cliente(uuid,text,text) from public, anon;
 grant execute on function public.mis_cotizaciones_cliente() to authenticated;
 grant execute on function public.responder_cotizacion_cliente(uuid,text,text) to authenticated;
+
+
+-- Al emitir una nueva versión, vuelve a abrir la etapa de aprobación, incluso si
+-- la versión anterior ya había sido aprobada. No altera campañas canceladas.
+create or replace function public.reabrir_aprobacion_cotizacion()
+returns trigger language plpgsql security definer set search_path = public, pg_temp as $$
+begin
+  if old.estado='borrador' and new.estado='emitida' then
+    update public.campanias
+       set estado='cotizacion_enviada'
+     where id=new.campania_id and estado in ('borrador','aprobada');
+  end if;
+  return null;
+end $$;
+create trigger cotizacion_emitida_reabre_aprobacion
+after update of estado on public.cotizaciones
+for each row execute function public.reabrir_aprobacion_cotizacion();
