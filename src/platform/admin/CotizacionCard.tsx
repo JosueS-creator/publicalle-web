@@ -33,6 +33,11 @@ const eventoTxt = (e: Row<"cotizacion_eventos">) => {
   if (e.evento === "estado") return `Estado: ${estadoCotizacion[d.de as keyof typeof estadoCotizacion]?.[0] ?? d.de} → ${estadoCotizacion[d.a as keyof typeof estadoCotizacion]?.[0] ?? d.a}`;
   if (e.evento === "enlace_generado") return "Enlace público generado";
   if (e.evento === "enlace_revocado") return "Enlace público revocado";
+  if (e.evento === "respuesta_cliente") {
+    const respuesta = d.respuesta === "aprobada" ? "aprobó" : "rechazó";
+    const comentario = typeof d.comentario === "string" && d.comentario.trim() ? ` · “${d.comentario.trim()}”` : "";
+    return `El cliente ${respuesta} la cotización (versión ${d.version ?? "—"})${comentario}`;
+  }
   return e.evento;
 };
 
