@@ -131,7 +131,7 @@ export async function submitBrief(d: BriefData, portal?: BriefPortal): Promise<B
 
   const id = crypto.randomUUID();
   const folio = id.replace(/-/g, "").slice(0, 8).toUpperCase(); // igual a la columna generada `folio`
-  const lineas = [...new Set(d.servicios.map((s) => s.split(":")[0]))];
+  const lineas = [...new Set(d.servicios.map((s) => s.split(":")[0]).filter((line) => line === "move" || line === "events" || line === "place"))];
   const row = {
     id,
     ...(portal ? { empresa_id: portal.empresaId, origen: "portal" } : {}),
