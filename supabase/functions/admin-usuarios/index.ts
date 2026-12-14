@@ -150,51 +150,13 @@ Deno.serve(async (req) => {
     }
 
     if (b.accion === "eliminar_empresa") {
-      // Publicalle 2.1: eliminación física suspendida. La implementación anterior
-      // ejecutaba borrados secuenciales y no comprobaba el resultado de Storage.remove.
-      // No reactivar hasta contar con archivado reversible y limpieza verificable.
+      // Publicalle 2.1: eliminación física suspendida hasta implementar archivado reversible.
+      // La versión anterior borraba en pasos separados y no verificaba Storage.remove.
       if (!soySuper) return json({ error: "Solo un super administrador puede gestionar empresas." }, 403);
       return json({
-        error: "La eliminación de empresas está temporalmente suspendida. Estamos preparando un proceso reversible para proteger campañas, cotizaciones y evidencias.",
+        error: "La eliminación de empresas está temporalmente suspendida. Se habilitará cuando exista un proceso reversible que proteja campañas, cotizaciones y evidencias.",
       }, 409);
     }
-
-    /* Implementación histórica conservada temporalmente para referencia de auditoría.
-    if (b.accion === "eliminar_empresa") {
-      // Borra una empresa cliente con TODO lo suyo. Solo super administrador.
-      if (!soySuper) return json({ error: "Solo un super administrador puede eliminar clientes." }, 403);
-      const id = String(b.id ?? "");
-      const { data: emp } = await admin.from("empresas").select("id").eq("id", id).maybeSingle();
-      if (!emp) return json({ error: "Cliente no encontrado." }, 404);
-      const { data: camps, error: e1 } = await admin.from("campanias").select("id").eq("empresa_id", id);
-      if (e1) return json({ error: e1.message }, 400);
-      const campIds = (camps ?? []).map((c) => c.id);
-      let paths: string[] = [];
-      if (campIds.length) {
-        const { data: jor, error: e2 } = await admin.from("ejecuciones").select("id").in("campania_id", campIds);
-        if (e2) return json({ error: e2.message }, 400);
-        const jorIds = (jor ?? []).map((j) => j.id);
-        for (let i = 0; i < jorIds.length; i += 200) {
-          const { data: ev, error: e3 } = await admin.from("evidencias").select("storage_path").in("ejecucion_id", jorIds.slice(i, i + 200));
-          if (e3) return json({ error: e3.message }, 400);
-          paths = paths.concat((ev ?? []).map((e) => e.storage_path));
-        }
-        // campañas → servicios, jornadas, eventos, GPS, evidencias e incidencias (en cascada)
-        const { error: e4 } = await admin.from("campanias").delete().in("id", campIds);
-        if (e4) return json({ error: e4.message }, 400);
-      }
-      // usuarios del cliente (su perfil se borra en cascada)
-      const { data: us } = await admin.from("perfiles").select("id").eq("empresa_id", id).eq("rol", "cliente");
-      for (const u of us ?? []) {
-        const { error } = await admin.auth.admin.deleteUser(u.id);
-        if (error) return json({ error: error.message }, 400);
-      }
-      const { error: e5 } = await admin.from("empresas").delete().eq("id", id); // sus solicitudes quedan como historial
-      if (e5) return json({ error: e5.message }, 400);
-      for (let i = 0; i < paths.length; i += 100) await admin.storage.from("evidencias").remove(paths.slice(i, i + 100));
-      return json({ ok: true, campanias: campIds.length, usuarios: (us ?? []).length, archivos: paths.length });
-    }
-    */
 
     return json({ error: "Acción no válida." }, 400);
   } catch (e) {
