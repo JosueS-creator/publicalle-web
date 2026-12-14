@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import CotizacionesCliente from "./CotizacionesCliente";
 import { ArrowRight, Plus } from "lucide-react";
 import { useAuth } from "../auth";
 import { sb } from "../supabase";
@@ -22,6 +23,7 @@ export default function PortalInicio() {
   return (
     <Page title="Mis campañas" subtitle={data?.empresa} actions={<BtnLink to="/portal/nueva" variant="primary" icon={<Plus className="size-4" aria-hidden />}>Nueva campaña</BtnLink>}>
       <ErrorBox msg={error} />
+      <CotizacionesCliente />
       {!!data?.sols.length && (
         <Card title="Solicitudes en revisión">
           <ul className="divide-y divide-line">
