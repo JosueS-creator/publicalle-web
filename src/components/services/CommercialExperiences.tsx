@@ -1,4 +1,4 @@
-import { ArrowUpRight, Gamepad2, Sparkles, Timer, Trophy, QrCode, MonitorPlay } from "lucide-react";
+import { ArrowUpRight, Gamepad2, Sparkles, Timer, QrCode, MonitorPlay } from "lucide-react";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 
 const offers = [
