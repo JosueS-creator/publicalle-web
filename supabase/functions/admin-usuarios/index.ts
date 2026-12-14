@@ -150,6 +150,17 @@ Deno.serve(async (req) => {
     }
 
     if (b.accion === "eliminar_empresa") {
+      // Publicalle 2.1: eliminación física suspendida. La implementación anterior
+      // ejecutaba borrados secuenciales y no comprobaba el resultado de Storage.remove.
+      // No reactivar hasta contar con archivado reversible y limpieza verificable.
+      if (!soySuper) return json({ error: "Solo un super administrador puede gestionar empresas." }, 403);
+      return json({
+        error: "La eliminación de empresas está temporalmente suspendida. Estamos preparando un proceso reversible para proteger campañas, cotizaciones y evidencias.",
+      }, 409);
+    }
+
+    /* Implementación histórica conservada temporalmente para referencia de auditoría.
+    if (b.accion === "eliminar_empresa") {
       // Borra una empresa cliente con TODO lo suyo. Solo super administrador.
       if (!soySuper) return json({ error: "Solo un super administrador puede eliminar clientes." }, 403);
       const id = String(b.id ?? "");
@@ -183,6 +194,7 @@ Deno.serve(async (req) => {
       for (let i = 0; i < paths.length; i += 100) await admin.storage.from("evidencias").remove(paths.slice(i, i + 100));
       return json({ ok: true, campanias: campIds.length, usuarios: (us ?? []).length, archivos: paths.length });
     }
+    */
 
     return json({ error: "Acción no válida." }, 400);
   } catch (e) {
