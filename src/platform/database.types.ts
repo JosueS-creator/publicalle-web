@@ -262,7 +262,7 @@ export type Database = {
       mi_rol: { Args: never; Returns: Database["public"]["Enums"]["rol_usuario"] };
     };
     Enums: {
-      estado_campania: "borrador" | "cotizacion_enviada" | "aprobada" | "programada" | "en_ejecucion" | "finalizada" | "reportada" | "cancelada";
+      estado_campania: "borrador" | "cotizacion_enviada" | "cotizacion_rechazada" | "aprobada" | "programada" | "en_ejecucion" | "finalizada" | "reportada" | "cancelada";
       estado_cotizacion: "borrador" | "emitida" | "compartida" | "vencida" | "cancelada";
       estado_ejecucion: "programada" | "en_curso" | "pausada" | "finalizada" | "validada" | "rechazada" | "incompleta";
       estado_evidencia: "pendiente" | "validada" | "rechazada";
