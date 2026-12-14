@@ -72,18 +72,18 @@ as $$
 declare v_empresa uuid; q public.cotizaciones; c public.campanias; v_id uuid;
 begin
   if auth.uid() is null then raise exception 'Autenticación requerida' using errcode = '42501'; end if;
-  if p_respuesta not in ('aprobada','rechazada') then raise exception 'Respuesta no válida'; end if;
+  if p_respuesta is null or p_respuesta not in ('aprobada','rechazada') then raise exception 'Respuesta no válida'; end if;
   if length(coalesce(p_comentario,'')) > 1500 then raise exception 'El comentario supera 1500 caracteres'; end if;
 
   select empresa_id into v_empresa from public.perfiles
    where id=auth.uid() and rol='cliente' and activo=true;
   if v_empresa is null then raise exception 'Perfil de cliente no válido' using errcode = '42501'; end if;
 
-  select q.* into q
-    from public.cotizaciones q
-    join public.campanias c0 on c0.id=q.campania_id
-   where q.id=p_cotizacion and c0.empresa_id=v_empresa
-   for update of q;
+  select cot.* into q
+    from public.cotizaciones cot
+    join public.campanias c0 on c0.id=cot.campania_id
+   where cot.id=p_cotizacion and c0.empresa_id=v_empresa
+   for update of cot;
   if not found then raise exception 'Cotización no encontrada' using errcode = 'P0002'; end if;
   select * into c from public.campanias where id=q.campania_id for update;
 
