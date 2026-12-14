@@ -2,6 +2,7 @@ import { m } from "motion/react";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { LineCard } from "@/components/services/LineCard";
 import { serviceLines } from "@/data/services";
+import { CommercialExperiences } from "@/components/services/CommercialExperiences";
 import { servicesSection } from "@/data/site";
 import { stagger, viewportOnce } from "@/lib/motion";
 
@@ -22,6 +23,7 @@ export function Services() {
             <LineCard key={l.id} line={l} index={i} />
           ))}
         </m.div>
+        <CommercialExperiences />
       </div>
     </section>
   );
