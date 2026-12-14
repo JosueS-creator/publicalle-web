@@ -13,6 +13,7 @@ export const estadoSolicitud: Record<Enum<"estado_solicitud">, [string, Tone]> =
 export const estadoCampania: Record<Enum<"estado_campania">, [string, Tone]> = {
   borrador: ["Borrador", "gray"],
   cotizacion_enviada: ["Cotización enviada", "blue"],
+  cotizacion_rechazada: ["Cotización rechazada", "red"],
   aprobada: ["Aprobada", "blue"],
   programada: ["Programada", "blue"],
   en_ejecucion: ["En ejecución", "green"],
