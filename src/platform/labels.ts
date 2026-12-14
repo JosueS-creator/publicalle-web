@@ -67,7 +67,7 @@ export const momentoLabel: Record<string, string> = {
 export const tiposUnidad: Record<string, string> = { vehiculo: "Vehículo", carpa: "Carpa", audio: "Audio", otro: "Otro" };
 
 /** Servicios del catálogo (mismos del brief), por línea. */
-export const catalogo = briefServices.map((l) => ({
+export const catalogo = briefServices.filter((l) => l.line === "move" || l.line === "events" || l.line === "place").map((l) => ({
   linea: l.line as Enum<"linea_servicio">,
   opciones: l.options.map((o) => ({ servicio: o.id.split(":")[1], label: o.label })),
 }));
