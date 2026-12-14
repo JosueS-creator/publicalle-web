@@ -110,7 +110,7 @@ begin
   end if;
 
   insert into public.cotizacion_eventos(cotizacion_id,evento,detalle,usuario)
-  values(q.id,'respuesta_cliente',jsonb_build_object('respuesta',p_respuesta,'version',q.version),auth.uid());
+  values(q.id,'respuesta_cliente',jsonb_build_object('respuesta',p_respuesta,'version',q.version,'comentario',nullif(btrim(p_comentario),'')),auth.uid());
 
   return jsonb_build_object('id',v_id,'respuesta',p_respuesta,'respondido_en',now());
 end $$;
