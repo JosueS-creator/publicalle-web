@@ -61,3 +61,19 @@ Proyecto `publicalle`, ref `jjcixudstssfagvobrmy`, PostgreSQL 17.12.
 3. Corregir los riesgos de eliminación y validar los endpoints privilegiados en pruebas.
 4. Definir entidades/catálogos comerciales desacoplados de la operación.
 5. Entregar un backlog técnico priorizado con pruebas de aceptación para el flujo Solicitud → Reporte.
+
+
+## Trabajo ejecutado en Publicalle 2.1
+- Se retiró del detalle de empresa el control de eliminación física.
+- La Edge Function `admin-usuarios` ahora rechaza `accion=eliminar_empresa` con HTTP 409 y un mensaje explícito. La ruta destructiva fue retirada del código activo. Esto evita que el flujo anterior borre campañas/usuarios y deje archivos huérfanos por errores no comprobados.
+- No se modificó la base de datos ni se desplegó la Edge Function en producción. Los cambios están únicamente en esta rama.
+- Vercel creó el deployment Preview `dpl_5stSYZCqD2Lx9EcJpAZEAzzMbuDn`; al momento del registro estaba en estado QUEUED. Debe verificarse que termine READY antes de considerar validada la compilación.
+
+## Hallazgo adicional: cotizaciones dentro del portal cliente
+- Las políticas RLS actuales de `cotizaciones` y `cotizacion_conceptos` solo permiten acceso a `staff`; el cliente no puede consultar directamente sus cotizaciones.
+- El portal cliente actual muestra campañas, solicitudes, jornadas validadas y evidencias, pero no incluye un área de cotizaciones.
+- Esto confirma que la integración de cotizaciones en el portal requiere una capa RPC específica que compruebe `auth.uid()`, rol cliente, empresa propietaria de la campaña y estado/enlace de la cotización. No se debe abrir SELECT directo sobre tablas comerciales ni exponer `notas_internas`, costos internos o tokens.
+- La aprobación debe registrarse como respuesta formal e inmutable vinculada a una versión de cotización, con usuario y fecha; después debe actualizar el estado de campaña de forma controlada. No se aplicó todavía esa migración.
+
+## Inventario exacto de migraciones Git
+El árbol recursivo de `main` confirma 12 archivos SQL bajo `supabase/migrations`. Supabase registra 16 versiones aplicadas. Por tanto, existen cuatro versiones remotas que no tienen un archivo local equivalente en el árbol actual. Los nombres/versiones remotos anotados arriba no deben convertirse automáticamente en archivos nuevos: primero se debe recuperar el SQL original o demostrar equivalencia exacta con el esquema remoto.
