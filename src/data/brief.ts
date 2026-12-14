@@ -18,7 +18,7 @@ export const briefCities = [...HN_CITIES].sort((a, b) => a.tier - b.tier).map((c
 export type BriefServiceOption = { id: string; label: string };
 
 /** Servicios por línea. El id se guarda como "linea:servicio". */
-export const briefServices: { line: Exclude<LineId, "data">; name: string; kicker: string; options: BriefServiceOption[] }[] = [
+export const briefServices: { line: Exclude<LineId, "data"> | "experience" | "play"; name: string; kicker: string; options: BriefServiceOption[] }[] = [
   {
     line: "move",
     name: "MOVE",
@@ -51,6 +51,31 @@ export const briefServices: { line: Exclude<LineId, "data">; name: string; kicke
       { id: "place:espacios", label: "Espacios publicitarios" },
       { id: "place:comercios_aliados", label: "Comercios aliados" },
       { id: "place:pantallas_fijas", label: "Pantallas fijas" },
+    ],
+  },
+
+  {
+    line: "experience",
+    name: "EXPERIENCE",
+    kicker: "Experiencias de marca a la medida",
+    options: [
+      { id: "experience:experiencia_personalizada", label: "Experiencia de marca personalizada" },
+      { id: "experience:activacion_btl", label: "Activación BTL integral" },
+      { id: "experience:lanzamiento", label: "Lanzamiento de producto" },
+      { id: "experience:experiencia_interactiva", label: "Experiencia interactiva" },
+      { id: "experience:experiencia_digital_fisica", label: "Experiencia físico-digital" },
+    ],
+  },
+  {
+    line: "play",
+    name: "PLAY",
+    kicker: "Juegos y dinámicas publicitarias",
+    options: [
+      { id: "play:encuentralo", label: "Encuéntralo" },
+      { id: "play:atrapa_la_oferta", label: "Atrapa la Oferta" },
+      { id: "play:memoria_flash", label: "Memoria Flash" },
+      { id: "play:torneo_diario", label: "Activación o torneo diario" },
+      { id: "play:integracion_led_qr", label: "Juego sincronizado con pantalla LED y QR" },
     ],
   },
 ];
