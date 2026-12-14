@@ -88,3 +88,6 @@ El árbol recursivo de `main` confirma 12 archivos SQL bajo `supabase/migrations
 - El portal de cliente ahora incorpora la sección «Mis cotizaciones», detalle de conceptos y total, vigencia y controles para aprobar/rechazar con comentario opcional.
 - Se añadieron tipos RPC al cliente Supabase.
 - **No se aplicó la migración en Supabase**: la interfaz y la migración están en la rama de trabajo. No se modificó la base de datos productiva.
+
+- Se incorporó además el estado comercial explícito `cotizacion_rechazada`. Una aprobación lleva la campaña a `aprobada`; un rechazo la lleva a `cotizacion_rechazada`. Al emitir una revisión, el sistema reabre la etapa de respuesta. La decisión y comentario quedan visibles en el historial interno de la cotización.
+- Migraciones adicionales: `20261213000018_estado_cotizacion_rechazada.sql` y `20261213000019_respuesta_cotizacion_estado.sql`. Se deben aplicar en orden, después de la migración 17.
